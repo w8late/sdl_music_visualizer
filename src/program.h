@@ -12,12 +12,12 @@ typedef struct {
     SDL_Window *window;
     const SDL_DialogFileFilter *filters;
     int nfilters;
-} FDialogParams;
+} FileDialogParams;
 
 //program state (prompting for a file, playing music)
 typedef enum {
-    ProgramState_PromptingForFile,
-    ProgramState_PlayingMusic,
+    STATE_PROMPTING_FOR_FILE,
+    STATE_PLAYING_MUSIC,
 } ProgramState;
 
 //struct of all the 'global' variables
@@ -39,5 +39,8 @@ typedef struct Program {
     int b_count;
 } Program;
 
-void visualize_post_mix(void *, MIX_Mixer *, const SDL_AudioSpec *, float *, int);
+void VisualiseMix(void *, MIX_Mixer *, const SDL_AudioSpec *, float *, int);
+
+void PlayMusic(void *userdata, const char *const *filelist, int filter);
+char *GetFileExt(const char *file);
 

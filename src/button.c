@@ -2,7 +2,7 @@
 #include "program.h"
 
 //set disply fields and text
-void set_button_display(Button *btn, struct Program *p, char *const text, TTF_Font *font, SDL_FRect *rect, SDL_Color fgcolor, SDL_Color bgcolor)
+void SetButtonDisplay(Button *btn, Program *p, char *const text, TTF_Font *font, SDL_FRect *rect, SDL_Color fgcolor, SDL_Color bgcolor)
 {
     btn->text = text;
     btn->textlen = strlen(text);
@@ -16,19 +16,19 @@ void set_button_display(Button *btn, struct Program *p, char *const text, TTF_Fo
 }
 
 //set button callback & params
-void set_button_callback(Button *btn, ButtonCb cb, void *params) 
+void SetButtonCallback(Button *btn, ButtonCb cb, void *params) 
 {
     btn->callback = cb;
     btn->cb_params = params;
 }
 
-void dialog_callback(void *_args) 
+void ShowOpenFileDialog(void *_args) 
 {
-    FDialogParams *args = _args;
+    FileDialogParams *args = _args;
     SDL_ShowOpenFileDialog(args->callback, args->userdata, args->window, args->filters, args->nfilters, NULL, false);
 }
 
-void render_buttons(SDL_Renderer *renderer, int nbuttons, ...) 
+void RenderButtons(SDL_Renderer *renderer, int nbuttons, ...) 
 {
     va_list args;
     va_start(args, nbuttons);
@@ -39,7 +39,7 @@ void render_buttons(SDL_Renderer *renderer, int nbuttons, ...)
     va_end(args);
 }
 
-void destroy_buttons(SDL_Renderer *renderer, int nbuttons, ...) 
+void DestroyButtons(SDL_Renderer *renderer, int nbuttons, ...) 
 {
     va_list args;
     va_start(args, nbuttons);

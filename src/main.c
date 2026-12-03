@@ -17,7 +17,7 @@
 int main(void) 
 {
     Program p = {0};
-    p.state = ProgramState_PromptingForFile;
+    p.state = STATE_PROMPTING_FOR_FILE;
     LOG_IF_ERR(SDL_Init(SDL_INIT_VIDEO), return 1);
     LOG_IF_ERR(TTF_Init(), return 1);
     LOG_IF_ERR(MIX_Init(), return 1);
@@ -31,11 +31,11 @@ int main(void)
     //Open file dialog button (callback opens dialog prompt)
     Button open_file_dialog = {0};
     SDL_DialogFileFilter filters[] = {"WAV Files", "wav", "MP3 Files", "mp3"};
-    set_button_display(&open_file_dialog, &p, "OPEN FILE", NULL, &(SDL_FRect){(1280-350)/2, (960-150)/2 - 100, 350, 150}, 
+    SetButtonDisplay(&open_file_dialog, &p, "OPEN FILE", NULL, &(SDL_FRect){(1280-350)/2, (960-150)/2 - 100, 350, 150}, 
                         (SDL_Color){255, 255, 255}, (SDL_Color){255, 0, 0});
-    set_button_callback(&open_file_dialog, dialog_callback, &(FDialogParams)
-    {
-        .callback = on_file_given,
+    SetButtonCallback(&open_file_dialog, ShowOpenFileDialog, 
+    &(FileDialogParams) {
+        .callback = PlayMusic,
         .userdata = &p,
         .window = p.window,
         .nfilters = 2,
@@ -44,11 +44,11 @@ int main(void)
 
     //drag file prompt
     Button drag_file_prompt = {0};
-    set_button_display(&drag_file_prompt, &p, "OR DRAG FILE HERE", NULL, &(SDL_FRect){(1280-350)/2, (960-50)/2, 350, 50}, 
+    SetButtonDisplay(&drag_file_prompt, &p, "OR DRAG FILE HERE", NULL, &(SDL_FRect){(1280-350)/2, (960-50)/2, 350, 50}, 
                         (SDL_Color){255, 255, 255}, (SDL_Color){255, 0, 0});
 
     p.mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, NULL);
-    MIX_SetPostMixCallback(p.mixer, visualize_post_mix, &p);
+    MIX_SetPostMixCallback(p.mixer, VisualiseMix, &p);
     LOG_IF_ERR(p.mixer,)
 
     p.track = MIX_CreateTrack(p.mixer);
@@ -68,22 +68,22 @@ int main(void)
                     SDL_FPoint coords;
                     //activate open_file_dialog if clicked inside its rect and in the correct program state
                     SDL_GetMouseState(&coords.x, &coords.y);
-                    if (SDL_PointInRectFloat(&coords, open_file_dialog.display.rect) && p.state == ProgramState_PromptingForFile)
+                    if (SDL_PointInRectFloat(&coords, open_file_dialog.display.rect) && p.state == STATE_PROMPTING_FOR_FILE)
                         open_file_dialog.callback(open_file_dialog.cb_params);
                     break;
                 //Filter the dropped file against the pattern; pass to on_file_accept
                 case SDL_EVENT_DROP_FILE:
                     const char *file = p.event.drop.data;
                     for (int i = 0; i < 2; i++)
-                        if (strcmp(get_file_ext(file), filters[i].pattern))
+                        if (strcmp(GetFileExt(file), filters[i].pattern))
                             continue;
-                    on_file_given(&p, (const char *[]){file}, 0);
+                    PlayMusic(&p, &file, 0);
                     break;
                 case SDL_EVENT_KEY_DOWN:
                     if (p.event.key.key == SDLK_X) 
                     {
                         MIX_StopTrack(p.track, MIX_TrackMSToFrames(p.track, 3000));
-                        p.state = ProgramState_PromptingForFile;
+                        p.state = STATE_PROMPTING_FOR_FILE;
                     }
                     break;
                 default:
@@ -97,12 +97,12 @@ int main(void)
         //render depending on program state
         switch (p.state) 
         {
-            case ProgramState_PromptingForFile:
-                render_buttons(p.renderer, 2, open_file_dialog, drag_file_prompt);
+            case STATE_PROMPTING_FOR_FILE:
+                RenderButtons(p.renderer, 2, open_file_dialog, drag_file_prompt);
                 break;
-            case ProgramState_PlayingMusic:
+            case STATE_PLAYING_MUSIC:
                 if (!MIX_TrackPlaying(p.track)) 
-                    p.state = ProgramState_PromptingForFile;
+                    p.state = STATE_PROMPTING_FOR_FILE;
                     
                 for (int i = 0; i < 240; i++) 
                 {
@@ -120,7 +120,7 @@ int main(void)
         SDL_RenderPresent(p.renderer);
     }
 
-    destroy_buttons(p.renderer, 2, open_file_dialog, drag_file_prompt);
+    DestroyButtons(p.renderer, 2, open_file_dialog, drag_file_prompt);
 
     SDL_DestroyWindow(p.window);
     SDL_DestroyRenderer(p.renderer);
@@ -131,7 +131,7 @@ int main(void)
     return 0;
 }
 
-void visualize_post_mix(void *userdata, MIX_Mixer *mixer, const SDL_AudioSpec *spec, float *pcm, int samples) 
+void VisualiseMix(void *userdata, MIX_Mixer *mixer, const SDL_AudioSpec *spec, float *pcm, int samples) 
 {
     Program *p = userdata;
     p->samples = samples;
@@ -177,7 +177,7 @@ void visualize_post_mix(void *userdata, MIX_Mixer *mixer, const SDL_AudioSpec *s
     free(mag);
 }
 
-void on_file_given(void *userdata, const char *const *filelist, int filter) 
+void PlayMusic(void *userdata, const char *const *filelist, int filter) 
 {
     Program *p = userdata;
     
@@ -186,10 +186,10 @@ void on_file_given(void *userdata, const char *const *filelist, int filter)
     
     MIX_SetTrackAudio(p->track, audio);
     MIX_PlayTrack(p->track, 0);
-    p->state = ProgramState_PlayingMusic;
+    p->state = STATE_PLAYING_MUSIC;
 }
 
-char *get_file_ext(const char *file)
+char *GetFileExt(const char *file)
 {
     char *dot = strrchr(file, '.');
     if (!dot || dot == file) return "";

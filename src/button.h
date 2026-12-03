@@ -20,11 +20,9 @@ typedef struct Button {
 } Button;
 
 struct Program;
-void set_button_display(Button *btn, struct Program *p, char *const text, TTF_Font *font, SDL_FRect *rect, SDL_Color fgcolor, SDL_Color bgcolor);
-void set_button_callback(Button *btn, ButtonCb cb, void *params);
-void render_buttons(SDL_Renderer *renderer, int nbuttons, ...);
-void destroy_buttons(SDL_Renderer *renderer, int nbuttons, ...);
+void SetButtonDisplay(Button *btn, struct Program *p, char *const text, TTF_Font *font, SDL_FRect *rect, SDL_Color fgcolor, SDL_Color bgcolor);
+void SetButtonCallback(Button *btn, ButtonCb cb, void *params);
+void RenderButtons(SDL_Renderer *renderer, int nbuttons, ...);
+void DestroyButtons(SDL_Renderer *renderer, int nbuttons, ...);
 
-void dialog_callback(button_cb_param_t);
-void on_file_given(void *userdata, const char *const *filelist, int filter);
-char *get_file_ext(const char *file);
+void ShowOpenFileDialog(void *);
